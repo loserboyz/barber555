@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/PageHeader";
 import {
   BookingFlow,
@@ -16,21 +18,31 @@ export const metadata: Metadata = {
 };
 
 export default async function BookingPage() {
-  const supabase = await createClient();
+  const [supabase, cookieStore] = await Promise.all([
+    createClient(),
+    cookies(),
+  ]);
 
-  const [servicesResult, barbersResult, userResult] = await Promise.all([
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const isGuest = cookieStore.get("tamu")?.value === "1";
+
+  if (!user && !isGuest) {
+    redirect("/masuk?next=/booking");
+  }
+
+  const [servicesResult, barbersResult] = await Promise.all([
     supabase
       .from("services")
       .select("id, category, name, price, duration_min")
       .eq("is_active", true)
       .order("id"),
     supabase.rpc("list_barbers"),
-    supabase.auth.getUser(),
   ]);
 
   const services = (servicesResult.data ?? []) as BookingService[];
   const barbers = (barbersResult.data ?? []) as BookingBarber[];
-  const user = userResult.data.user;
   const initialName =
     typeof user?.user_metadata?.nama === "string"
       ? user.user_metadata.nama

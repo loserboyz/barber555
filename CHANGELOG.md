@@ -1,5 +1,10 @@
 # Riwayat Perubahan
 
+## v8 (18 Des 2026)
+- Gerbang login sebelum `/booking`: pengguna tanpa sesi dan tanpa cookie `tamu` diarahkan ke `/masuk?next=/booking`.
+- Opsi "Lanjut tanpa akun" di `/masuk` lewat `GET /masuk/tamu` (menyetel cookie `tamu=1` 2 jam) dengan catatan "Booking tidak tersimpan di akun".
+- Redirect parameter `next` (tervalidasi path internal) setelah masuk/daftar; pengguna login langsung ke `/booking` dengan nama dan WhatsApp terisi otomatis.
+
 ## v7 (18 Des 2026)
 - Akun pelanggan: daftar dan masuk dengan email, halaman /akun (Booking saya), kolom bookings.user_id dan RLS lihat milik sendiri (supabase/004_akun.sql).
 - Booking tamu tetap berfungsi. Konfirmasi email dimatikan.

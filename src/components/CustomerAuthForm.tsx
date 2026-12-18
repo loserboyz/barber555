@@ -4,13 +4,19 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PasswordInput } from "@/components/PasswordInput";
+import { sanitizeNextPath } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 
 type AuthTab = "masuk" | "daftar";
 
-export function CustomerAuthForm() {
+export function CustomerAuthForm({
+  nextPath = null,
+}: {
+  nextPath?: string | null;
+}) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
+  const safeNext = sanitizeNextPath(nextPath);
 
   const [tab, setTab] = useState<AuthTab>("masuk");
   const [nama, setNama] = useState("");
@@ -56,6 +62,12 @@ export function CustomerAuthForm() {
     if (error) {
       setLoading(false);
       setErrorMsg("Email atau password salah.");
+      return;
+    }
+
+    if (safeNext) {
+      router.push(safeNext);
+      router.refresh();
       return;
     }
 
@@ -114,7 +126,7 @@ export function CustomerAuthForm() {
     }
 
     if (data.session) {
-      router.push("/akun");
+      router.push(safeNext ?? "/akun");
       router.refresh();
       return;
     }
@@ -320,13 +332,16 @@ export function CustomerAuthForm() {
         </form>
       )}
 
-      <div className="mt-3 text-center">
-        <Link
-          href="/booking"
-          className="inline-flex min-h-[44px] items-center text-sm text-abu transition-colors hover:text-krem"
+      <div className="mt-6 border-t border-garis pt-5 text-center">
+        <a
+          href={`/masuk/tamu?next=${encodeURIComponent(safeNext ?? "/booking")}`}
+          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[12px] border border-garis px-6 text-sm font-semibold text-krem transition-colors hover:border-emas hover:text-emas"
         >
-          Booking tanpa login
-        </Link>
+          Lanjut tanpa akun
+        </a>
+        <p className="mt-2 text-xs text-abu">
+          Booking tidak tersimpan di akun
+        </p>
       </div>
     </div>
   );
