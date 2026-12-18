@@ -1,7 +1,19 @@
 # Riwayat Perubahan
-## v4 (18 Des 2026)
-- Jeda 2/3 jam per tukang cukur, booking 3 hari kerja, skenario hari penuh.
 
+## v6 (18 Des 2026)
+- Booking multi layanan: kolom service_ids, durasi dan harga dijumlahkan (supabase/003_multi_layanan.sql).
+- RPC baru memakai array: create_booking, get_available_slots, get_days (p_service_ids). Versi lama dihapus.
+- Jam mulai tiap 30 menit; kunci jadwal = durasi + 60 menit jeda (dibulatkan per 30 menit).
+- Header penuh lebar: Kembali di pojok kiri, Admin berbentuk tombol di pojok kanan.
+
+## v5 (18 Des 2026)
+- UI final (mockup 5.55): halaman login admin, lupa dan reset password (bonus), ikon mata, kartu jam buka disorot, admin versi HP berupa kartu.
+- Pelanggan tetap tamu tanpa akun; admin bisa lebih dari satu (pemilik dan mentor).
+- Tombol WhatsApp di halaman sukses dihapus; booking 3 hari kerja via get_days; teks kunci jam dinamis (2 atau 3 jam).
+- PRD, DESIGN, TASKS, AGENTS diperbarui (Prompt digabung jadi 4).
+
+## v4 (18 Des 2026)
+- Jeda tukang cukur 2/3 jam, 3 hari kerja, hari ke-2 penuh untuk uji mentor (002_jadwal.sql).
 
 ## v3 (18 Des 2026)
 - Ruang VIP dihapus; menjadi 5 kursi Reguler.

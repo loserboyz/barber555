@@ -1,44 +1,34 @@
-# Langkah Pengerjaan
+# Langkah Pengerjaan (diperbarui 18 Des 2026)
 
-Centang tiap langkah. Satu prompt = satu percakapan agen baru (hemat kuota). Setelah tiap langkah: cek di browser, lalu commit.
+Satu prompt = satu percakapan agen baru (hemat kuota). Setelah tiap langkah: cek di browser, lalu `git add -A`, `git commit -m "..."`, `git push` (Vercel deploy otomatis).
 
-## A. Persiapan (±1 jam)
-- [ ] 1. Pastikan Node.js LTS, Git, dan Antigravity terpasang.
-- [ ] 2. Di terminal: `npx create-next-app@latest barber555 --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm`
-- [ ] 3. Ekstrak `kit-555.zip` ke dalam folder `barber555` (timpa `AGENTS.md` bawaan jika ada).
-- [ ] 4. Supabase: New project (region Singapore) > SQL Editor > tempel `supabase/schema.sql` > Run.
-- [ ] 5. Supabase > Authentication: matikan pendaftaran user baru. Lalu Users > Add user (email + password pemilik).
-- [ ] 6. SQL Editor: `insert into public.admins select id from auth.users where email = 'EMAIL_PEMILIK';`
-- [ ] 7. Buat `.env.local` berisi URL dan publishable key dari Supabase (lihat `.env.example`).
+## A. Persiapan (selesai)
+- [x] Node, Git, Antigravity; create-next-app; Supabase (schema.sql + 002_jadwal.sql); signup dimatikan; admin pemilik dibuat; `.env.local`; repo GitHub.
 
-## B. Deploy awal (±30 menit)
-- [ ] 8. Buat repo GitHub, push.
-- [ ] 9. Vercel > Add New Project > import repo > isi 2 environment variable yang sama > Deploy.
-
-Sesudah ini, setiap push otomatis ter-deploy.
+## B. Sisa setup (kerjakan sebelum Prompt 3)
+- [ ] 1. Vercel: Add New > Project > import `barber555` > isi 2 environment variable (URL dan publishable key) > Deploy. Catat alamat `.vercel.app`.
+- [ ] 2. Supabase > Authentication > URL Configuration: Site URL = alamat Vercel. Redirect URLs: `https://ALAMAT-VERCEL/**` dan `http://localhost:3000/**`.
+- [ ] 3. Admin kedua (mentor): Authentication > Users > Add user (centang Auto Confirm), lalu SQL Editor: `insert into public.admins select id from auth.users where email = 'EMAIL_MENTOR';`
+- [ ] 4. Pastikan `public/` berisi `logo-gelap.svg`, `icon.svg`, dan `avatars/*.svg` (ambil dari `kit-555-v2.zip` bila belum).
 
 ## C. Prompt Antigravity
-Buka folder `barber555`, lalu kirim berurutan.
+Buka folder `barber555`, kirim berurutan, satu percakapan baru tiap prompt.
 
-### Prompt 1: Fondasi (±45 menit)
+### Prompt 1: Fondasi + Beranda (±1,5 jam)
 ```
-Baca AGENTS.md, PRD.md, DESIGN.md. Buat fondasi saja: pasang @supabase/supabase-js dan @supabase/ssr, client Supabase (browser dan server), tema warna dan font sesuai DESIGN.md, layout dengan header berlogo dan footer, favicon dari public/icon.svg. Belum perlu halaman fitur.
+Baca AGENTS.md, PRD.md, DESIGN.md. Matikan cacheComponents di next.config. Pasang @supabase/supabase-js dan @supabase/ssr, client Supabase (browser dan server), tema warna dan font sesuai DESIGN.md, layout dengan header berlogo dan footer, favicon dari public/icon.svg. Lalu buat halaman "/" persis seperti bagian Beranda di DESIGN.md: layanan dari tabel services, tim dari RPC list_barbers(), kartu Jam buka dengan chip Buka sekarang/Tutup (waktu Asia/Jakarta). Utamakan HP 360px. Belum perlu halaman lain.
 ```
-### Prompt 2: Beranda (±45 menit)
+### Prompt 2: Booking (±2 jam)
 ```
-Baca PRD.md dan DESIGN.md. Buat halaman "/" sesuai PRD. Daftar layanan diambil dari tabel services. Utamakan tampilan HP.
+Baca PRD.md, DESIGN.md (bagian Booking dan Sukses), dan supabase/schema.sql. Buat "/booking" dan "/booking/sukses". Data: list_barbers(), get_days(p_service_id, p_barber_id) untuk status 3 hari, get_available_slots(p_date, p_service_id, p_barber_id) untuk jam, simpan lewat create_booking(p_service_id, p_name, p_phone, p_date, p_time, p_barber_id). "Siapa saja" = p_barber_id null. Yang on_leave tidak bisa dipilih. Hari penuh: tampilkan kotak pemberitahuan dan otomatis pilih hari tersedia berikutnya. Teks kunci jam dinamis (2 atau 3 jam). Muat ulang hari dan jam saat layanan atau tukang cukur berubah. Validasi form, tangani JAM_TIDAK_TERSEDIA. Tanpa tombol WhatsApp. Rencanakan dulu, tunggu persetujuan saya.
 ```
-### Prompt 3: Booking (±2 jam)
+### Prompt 3: Login, reset password, Admin (±2 jam)
 ```
-Baca PRD.md, DESIGN.md, supabase/schema.sql dan 002_jadwal.sql. Buat "/booking" dan "/booking/sukses". Urutan: layanan, tukang cukur, hari, jam, data diri. Hari dari get_days (status tersedia/penuh/lewat; penuh dan lewat tampil nonaktif dengan pemberitahuan), jam dari get_available_slots, simpan lewat create_booking. Tangani JAM_TIDAK_TERSEDIA. Rencanakan dulu, tunggu persetujuan saya.persetujuan saya.
+Baca PRD.md, DESIGN.md (bagian Masuk, Lupa password, Password baru, Admin), supabase/schema.sql. Buat "/admin/login", "/admin/lupa", "/auth/callback", "/admin/reset", dan "/admin" dengan Supabase Auth (@supabase/ssr). Login email+password dengan ikon mata tampil/sembunyi. Lupa password: resetPasswordForEmail dengan redirectTo ke /auth/callback (tukar code, lalu arahkan ke /admin/reset); /admin/reset memakai updateUser. Lindungi /admin di sisi server: harus login dan rpc is_admin bernilai true, selain itu arahkan ke /admin/login. Dashboard: empat kartu angka, tab 3 hari kerja, booking per tanggal (join nama layanan dan tukang cukur), ubah status, logout; tabel di desktop, kartu bertumpuk di HP. Jika batal lalu diaktifkan lagi dan jamnya sudah terisi, tampilkan pesan. Tanpa halaman daftar pelanggan.
 ```
-### Prompt 4: Admin (±2 jam)
+### Prompt 4: Poles dan uji (±1 jam)
 ```
-Baca PRD.md dan supabase/schema.sql. Buat "/admin/login" dan "/admin" dengan Supabase Auth. Lindungi /admin di sisi server dan cek rpc is_admin. Tampilkan booking per tanggal (join nama layanan), ubah status, logout. Jika batal lalu diaktifkan lagi dan jamnya sudah terisi, tampilkan pesan.
-```
-### Prompt 5: Poles dan uji (±1 jam)
-```
-Uji alur di PRD bagian "Selesai jika" dengan lebar 360px. Perbaiki bug, status memuat/kosong/error, dan aksesibilitas dasar. Tambahkan title dan description. Jangan menambah fitur.
+Uji alur di PRD bagian "Selesai jika" dengan lebar 360px. Perbaiki bug, status memuat/kosong/error, kontras teks, dan aksesibilitas dasar. Tambahkan title dan description tiap halaman. Jangan menambah fitur.
 ```
 
 ### Kalau ada error
@@ -48,6 +38,7 @@ Error ini muncul saat [langkah yang dilakukan]: [tempel pesan error]. Cari penye
 
 ## D. Cek akhir (±45 menit)
 - [ ] Booking dari HP lewat alamat Vercel
-- [ ] Booking jam yang sama dua kali ditolak
-- [ ] `/admin` tanpa login dialihkan ke login
+- [ ] Booking jam yang sama dua kali ditolak; hari ke-2 tampil Penuh
+- [ ] `/admin` tanpa login dialihkan ke login; admin pemilik dan admin mentor sama-sama bisa masuk
+- [ ] Reset password diuji sekali (bonus; email bisa terhambat batas Supabase)
 - [ ] Buka Supabase sebelum presentasi agar proyek tidak terjeda
