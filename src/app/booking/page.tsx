@@ -18,23 +18,38 @@ export const metadata: Metadata = {
 export default async function BookingPage() {
   const supabase = await createClient();
 
-  const [servicesResult, barbersResult] = await Promise.all([
+  const [servicesResult, barbersResult, userResult] = await Promise.all([
     supabase
       .from("services")
       .select("id, category, name, price, duration_min")
       .eq("is_active", true)
       .order("id"),
     supabase.rpc("list_barbers"),
+    supabase.auth.getUser(),
   ]);
 
   const services = (servicesResult.data ?? []) as BookingService[];
   const barbers = (barbersResult.data ?? []) as BookingBarber[];
+  const user = userResult.data.user;
+  const initialName =
+    typeof user?.user_metadata?.nama === "string"
+      ? user.user_metadata.nama
+      : "";
+  const initialPhone =
+    typeof user?.user_metadata?.phone === "string"
+      ? user.user_metadata.phone.replace(/\D/g, "")
+      : "";
 
   const hasError = Boolean(servicesResult.error || barbersResult.error);
 
   return (
     <>
-      <PageHeader showBack backFallbackHref="/" title="Booking" />
+      <PageHeader
+        showBack
+        backFallbackHref="/"
+        title="Booking"
+        initialLoggedIn={Boolean(user)}
+      />
 
       <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col px-4">
         {hasError ? (
@@ -43,7 +58,12 @@ export default async function BookingPage() {
             halaman.
           </div>
         ) : (
-          <BookingFlow services={services} barbers={barbers} />
+          <BookingFlow
+            services={services}
+            barbers={barbers}
+            initialName={initialName}
+            initialPhone={initialPhone}
+          />
         )}
       </main>
     </>

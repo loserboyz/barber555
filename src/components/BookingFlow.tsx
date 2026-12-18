@@ -38,6 +38,8 @@ type DayOption = {
 type BookingFlowProps = {
   services: BookingService[];
   barbers: BookingBarber[];
+  initialName?: string;
+  initialPhone?: string;
 };
 
 const MAX_SERVICES = 6;
@@ -57,7 +59,12 @@ function formatLockDuration(minutes: number): string {
   return `${hours} jam ${mins} menit`;
 }
 
-export function BookingFlow({ services, barbers }: BookingFlowProps) {
+export function BookingFlow({
+  services,
+  barbers,
+  initialName = "",
+  initialPhone = "",
+}: BookingFlowProps) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
 
@@ -81,8 +88,8 @@ export function BookingFlow({ services, barbers }: BookingFlowProps) {
   const [slotsError, setSlotsError] = useState<string | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
 
-  const [customerName, setCustomerName] = useState("");
-  const [phone, setPhone] = useState("");
+  const [customerName, setCustomerName] = useState(initialName);
+  const [phone, setPhone] = useState(initialPhone);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);

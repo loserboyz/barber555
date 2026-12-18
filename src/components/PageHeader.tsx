@@ -1,28 +1,42 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
+import { HeaderAuthActions } from "@/components/HeaderAuthActions";
 
 type PageHeaderProps = {
   showBack?: boolean;
   backFallbackHref?: string;
+  backLabel?: string;
   title?: string;
+  hideAdminButton?: boolean;
+  rightSlot?: ReactNode;
+  initialLoggedIn?: boolean;
 };
 
 export function PageHeader({
   showBack = false,
   backFallbackHref = "/",
+  backLabel = "Kembali",
   title,
+  hideAdminButton = false,
+  rightSlot,
+  initialLoggedIn,
 }: PageHeaderProps) {
   return (
     <header className="w-full">
-      <div className="grid w-full grid-cols-3 items-center px-4 py-3 sm:px-8 lg:px-12">
-        <div className="justify-self-start">
-          {showBack ? <BackLink fallbackHref={backFallbackHref} /> : null}
+      <div className="relative flex w-full items-center justify-between gap-2 px-4 py-3 sm:px-8 lg:px-12">
+        <div className="z-10 shrink-0">
+          {showBack ? (
+            <BackLink fallbackHref={backFallbackHref} label={backLabel} />
+          ) : (
+            <div className="w-1 sm:w-20" aria-hidden="true" />
+          )}
         </div>
 
-        <div className="justify-self-center">
+        <div className="min-w-0 sm:absolute sm:left-1/2 sm:-translate-x-1/2">
           {title ? (
-            <h1 className="font-heading text-base font-bold text-krem">
+            <h1 className="truncate text-center font-heading text-base font-bold text-krem">
               {title}
             </h1>
           ) : (
@@ -37,32 +51,20 @@ export function PageHeader({
                 width={72}
                 height={48}
                 priority
-                className="h-11 w-auto"
+                className="h-10 w-auto sm:h-11"
               />
             </Link>
           )}
         </div>
 
-        <div className="justify-self-end">
-          <Link
-            href="/admin"
-            className="inline-flex h-[44px] min-h-[44px] items-center gap-1.5 rounded-[10px] border-2 border-emas px-3 text-sm font-semibold text-emas transition-colors hover:bg-emas hover:text-arang"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4 shrink-0"
-              aria-hidden="true"
-            >
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
-            </svg>
-            <span>Admin</span>
-          </Link>
+        <div className="z-10 shrink-0">
+          {rightSlot ? (
+            rightSlot
+          ) : !hideAdminButton ? (
+            <HeaderAuthActions initialLoggedIn={initialLoggedIn} />
+          ) : (
+            <div className="w-1 sm:w-20" aria-hidden="true" />
+          )}
         </div>
       </div>
       <div className="garis-miring" aria-hidden="true" />

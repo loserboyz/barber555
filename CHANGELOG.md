@@ -1,5 +1,9 @@
 # Riwayat Perubahan
 
+## v7 (18 Des 2026)
+- Akun pelanggan: daftar dan masuk dengan email, halaman /akun (Booking saya), kolom bookings.user_id dan RLS lihat milik sendiri (supabase/004_akun.sql).
+- Booking tamu tetap berfungsi. Konfirmasi email dimatikan.
+
 ## v6 (18 Des 2026)
 - Booking multi layanan: kolom service_ids, durasi dan harga dijumlahkan (supabase/003_multi_layanan.sql).
 - RPC baru memakai array: create_booking, get_available_slots, get_days (p_service_ids). Versi lama dihapus.

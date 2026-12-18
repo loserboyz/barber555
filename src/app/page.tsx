@@ -54,23 +54,25 @@ function groupServicesByCategory(services: Service[]): Array<[string, Service[]]
 export default async function HomePage() {
   const supabase = await createClient();
 
-  const [barbersResult, servicesResult] = await Promise.all([
+  const [barbersResult, servicesResult, userResult] = await Promise.all([
     supabase.rpc("list_barbers"),
     supabase
       .from("services")
       .select("id, category, name, price, duration_min")
       .eq("is_active", true)
       .order("id"),
+    supabase.auth.getUser(),
   ]);
 
   const barbers = (barbersResult.data ?? []) as Barber[];
   const services = (servicesResult.data ?? []) as Service[];
   const serviceGroups = groupServicesByCategory(services);
   const isOpenNow = getJakartaOpenStatus(new Date());
+  const isLoggedIn = Boolean(userResult.data.user);
 
   return (
     <>
-      <PageHeader />
+      <PageHeader initialLoggedIn={isLoggedIn} />
 
       <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col px-4">
         <div className="flex flex-col">
